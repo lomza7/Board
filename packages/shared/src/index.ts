@@ -494,6 +494,13 @@ export {
 } from "./validators/index.js";
 
 export {
+  addCompanyMemberSchema,
+  createBoardApiKeySchema,
+  type AddCompanyMember,
+  type CreateBoardApiKey,
+} from "./validators/admin.js";
+
+export {
   createCompanySchema,
   updateCompanySchema,
   updateCompanyBrandingSchema,
