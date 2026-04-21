@@ -343,6 +343,34 @@ export function boardAuthService(db: Db) {
     return key;
   }
 
+  // Admin provisioning: mints a Board API key for an arbitrary `userId` and
+  // returns the clear token exactly once. The caller is trusted (route is
+  // behind `assertInstanceAdmin`) so we don't require the target user to have
+  // an active session. FK on `board_api_keys.user_id` will reject a bad user.
+  async function provisionBoardApiKeyForUser(userId: string, name?: string) {
+    const token = createBoardApiToken();
+    const trimmed = name?.trim();
+    const keyName = trimmed && trimmed.length > 0 ? trimmed : "Provisioned key";
+    const [row] = await db
+      .insert(boardApiKeys)
+      .values({
+        userId,
+        name: keyName,
+        keyHash: hashBearerToken(token),
+        expiresAt: boardApiKeyExpiresAt(),
+      })
+      .returning();
+    if (!row) throw new Error("Failed to insert board_api_keys row");
+    return {
+      id: row.id,
+      userId: row.userId,
+      name: row.name,
+      token,
+      createdAt: row.createdAt,
+      expiresAt: row.expiresAt,
+    };
+  }
+
   return {
     resolveBoardAccess,
     findBoardApiKeyByToken,
@@ -355,5 +383,6 @@ export function boardAuthService(db: Db) {
     cancelCliAuthChallenge,
     assertCurrentBoardKey,
     resolveBoardActivityCompanyIds,
+    provisionBoardApiKeyForUser,
   };
 }

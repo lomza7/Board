@@ -25,6 +25,12 @@ export {
   type UpdateCompanyBranding,
 } from "./company.js";
 export {
+  addCompanyMemberSchema,
+  createBoardApiKeySchema,
+  type AddCompanyMember,
+  type CreateBoardApiKey,
+} from "./admin.js";
+export {
   feedbackDataSharingPreferenceSchema,
   feedbackTargetTypeSchema,
   feedbackTraceStatusSchema,
